@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Baccarat Casino Calculator</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#07111f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#07111f;--panel:#0d1b2d;--panel2:#10243a;--line:#28425e;--text:#eef6ff;--muted:#8fa8c0;--gold:#f2c14e;--red:#ef5350;--blue:#42a5f5;--green:#49c878}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#050b14,#0b1727 55%,#07111f);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.brand{font-size:22px;font-weight:800}.badge{font-size:11px;color:var(--gold);border:1px solid #725d24;border-radius:20px;padding:6px 9px}
+.grid{display:grid;grid-template-columns:1.25fr .9fr;gap:12px}.panel{background:rgba(13,27,45,.96);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 30px #0005}.title{font-weight:800;margin-bottom:10px}.sub{color:var(--muted);font-size:12px}
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hand{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:190px}.hand h3{margin:0 0 9px}.cards{display:flex;gap:7px;flex-wrap:wrap;min-height:48px}.card{width:42px;height:58px;border-radius:8px;background:#f7f8fa;color:#111;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;border:2px solid #d5d9df}.card.red{color:#d22}.score{font-size:28px;font-weight:900;margin-top:8px}.buttons{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}.btn{border:1px solid #34516e;background:#132b45;color:var(--text);border-radius:9px;padding:9px 4px;font-weight:700;font-size:13px}.btn:active{transform:scale(.97)}.btn.red{border-color:#6d3032}.btn.blue{border-color:#275e8d}.btn.gold{border-color:#806625;color:#ffe18a}.btn.green{border-color:#286943;color:#9af0b8}.actions{display:flex;gap:8px;margin-top:10px}.actions .btn{flex:1}
+.result{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.res{padding:11px 7px;border-radius:10px;background:#0a1726;text-align:center;border:1px solid var(--line)}.res b{display:block;font-size:18px;margin-top:4px}.bank{color:#ff7774}.play{color:#66baff}.tie{color:#76df9a}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.stat{background:#0a1726;border:1px solid var(--line);border-radius:10px;padding:9px}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{font-size:16px}
+.rankgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}.rank{background:#0a1726;border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;font-size:11px}.rank b{display:block;font-size:14px}
+.log{max-height:210px;overflow:auto}.row{display:grid;grid-template-columns:35px 1fr 1fr 1fr;gap:4px;border-bottom:1px solid #1c3349;padding:7px 0;font-size:12px}.empty{color:var(--muted);padding:20px;text-align:center}
+.full{grid-column:1/-1}.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:9px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.buttons{grid-template-columns:repeat(5,1fr)}.rankgrid{grid-template-columns:repeat(5,1fr)}.hands{grid-template-columns:1fr 1fr}.card{width:37px;height:53px}}
+
+.next-panel{border-color:#705b25}.next-main{background:linear-gradient(135deg,#0b1a2b,#122a40);border:1px solid #3c5872;border-radius:14px;padding:18px;text-align:center}.favorite{font-size:26px;font-weight:900;color:var(--gold);letter-spacing:.5px;margin-bottom:15px}.next-probs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.next-probs div{background:#071522;border:1px solid var(--line);border-radius:12px;padding:14px}.next-probs span{display:block;color:var(--muted);font-size:12px}.next-probs b{display:block;font-size:30px;margin-top:5px}.math-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.mathbox{background:#0a1726;border:1px solid var(--line);border-radius:10px;padding:10px}.mathbox span{display:block;color:var(--muted);font-size:11px}.mathbox b{display:block;font-size:16px;margin-top:4px}
+@media(max-width:760px){.math-grid{grid-template-columns:repeat(2,1fr)}.next-probs b{font-size:24px}}
+
+.easy-panel{border-color:#806625}.easy-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0a1726;border:1px solid #3c5872;border-radius:13px;padding:15px;margin-bottom:9px}.easy-choice{font-size:24px;font-weight:900;color:var(--gold)}.easy-score{font-size:18px;color:#9af0b8;font-weight:800}.easy-table{border:1px solid var(--line);border-radius:12px;overflow:hidden}.easy-row{display:grid;grid-template-columns:45px 1fr 1fr 1.4fr;gap:8px;align-items:center;padding:12px;border-top:1px solid #1c3349}.easy-row:first-child{border-top:0}.easy-row.head{color:var(--muted);font-size:11px;background:#081522}.easy-row:not(.head):nth-child(2){background:#10263a}.easy-row span{font-size:12px}.easy-row b{font-size:14px}
+@media(max-width:760px){.easy-head{display:block;text-align:center}.easy-score{margin-top:6px}.easy-row{grid-template-columns:30px 1fr 1fr 1.3fr;padding:10px 7px}}
+
+.chart-panel{border-color:#34516e}.chart-wrap{background:#071522;border:1px solid var(--line);border-radius:12px;padding:8px}.chart-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}.chart-buttons .btn{font-size:15px;padding:12px}.btn.bank{border-color:#7a3636;color:#ffaaa8}.chart-buttons .btn.blue{border-color:#2c6494;color:#8dccff}.chart-buttons .btn.green{border-color:#2d7148;color:#9af0b8}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">♠ Baccarat Casino Calculator</div><div class="badge">8 DECK • 416 LÁ</div></div>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="title">BÀN BACCARAT</div>
+      <div class="sub">Nhập các lá đã chia để tính điểm và cập nhật shoe.</div>
+      <div class="hands">
+        <div class="hand">
+          <h3 class="bank">BANKER <span id="bScore">0</span></h3>
+          <div id="bCards" class="cards"></div>
+          <div class="buttons" id="bankButtons"></div>
+        </div>
+        <div class="hand">
+          <h3 class="play">PLAYER <span id="pScore">0</span></h3>
+          <div id="pCards" class="cards"></div>
+          <div class="buttons" id="playerButtons"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn gold" onclick="undo()">↩ Hoàn tác</button>
+        <button class="btn" onclick="clearRound()">Xóa ván</button>
+        <button class="btn red" onclick="resetAll()">Reset shoe</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="title">XÁC SUẤT TỪ SHOE HIỆN TẠI</div>
+      <div class="result">
+        <div class="res bank">BANKER<b id="probB">—</b></div>
+        <div class="res play">PLAYER<b id="probP">—</b></div>
+        <div class="res tie">TIE<b id="probT">—</b></div>
+      </div>
+      <div class="note">Tính theo phân phối bài còn lại và luật Baccarat chuẩn, không phải cam kết dự đoán kết quả tiếp theo.</div>
+      <div class="title" style="margin-top:15px">THỐNG KÊ SHOE</div>
+      <div class="stats">
+        <div class="stat"><span>Còn lại</span><b id="remaining">416</b></div>
+        <div class="stat"><span>Đã lộ</span><b id="seen">0</b></div>
+        <div class="stat"><span>Ván đã ghi</span><b id="rounds">0</b></div>
+        <div class="stat"><span>Composition</span><b id="comp">100%</b></div>
+      </div>
+    </section>
+
+    <section class="panel full">
+      <div class="title">SHOE 416 LÁ — COMPOSITION THEO RANK</div>
+      <div id="rankGrid" class="rankgrid"></div>
+      <div class="note">10/J/Q/K được gom thành nhóm giá trị 0. Các lá thực tế vẫn được theo dõi riêng để shoe chính xác.</div>
+    </section>
+
+    <section class="panel full easy-panel">
+      <div class="title">🎯 BẢNG CỬA ƯU TIÊN — THEO TOÁN HỌC</div>
+      <div class="easy-head">
+        <div class="easy-choice" id="easyChoice">ĐANG TÍNH…</div>
+        <div class="easy-score" id="easyScore">—</div>
+      </div>
+      <div class="easy-table">
+        <div class="easy-row head"><span>#</span><span>CỬA</span><span>XÁC SUẤT</span><span>ĐÁNH GIÁ TOÁN HỌC</span></div>
+        <div class="easy-row"><b>1</b><b id="rank1name">—</b><b id="rank1prob">—</b><span id="rank1grade">—</span></div>
+        <div class="easy-row"><b>2</b><b id="rank2name">—</b><b id="rank2prob">—</b><span id="rank2grade">—</span></div>
+        <div class="easy-row"><b>3</b><b id="rank3name">—</b><b id="rank3prob">—</b><span id="rank3grade">—</span></div>
+      </div>
+      <div class="note">“Ưu tiên” chỉ là xếp hạng theo xác suất mô hình; không phải tín hiệu đảm bảo thắng. Tie thường có xác suất thấp hơn và biến động lớn hơn.</div>
+    </section>
+
+    <section class="panel full chart-panel">
+      <div class="title">📊 BIỂU ĐỒ KẾT QUẢ CÁC VÁN</div>
+      <div class="chart-wrap"><canvas id="resultChart" height="180"></canvas></div>
+      <div class="chart-buttons">
+        <button class="btn bank" onclick="manualResult('BANKER')">BANKER</button>
+        <button class="btn blue" onclick="manualResult('PLAYER')">PLAYER</button>
+        <button class="btn green" onclick="manualResult('TIE')">TIE</button>
+      </div>
+      <div class="note">Các nút trên dùng để ghi kết quả ván thực tế vào lịch sử và biểu đồ. Không dùng kết quả lịch sử để khẳng định ván sau chắc chắn theo một cửa.</div>
+    </section>
+
+    <section class="panel full next-panel">
+      <div class="title">KẾT QUẢ VÁN SAU — TÍNH TOÁN TOÁN HỌC</div>
+      <div class="next-main">
+        <div class="favorite" id="favorite">ĐANG TÍNH…</div>
+        <div class="next-probs">
+          <div><span>BANKER</span><b id="nextB">—</b></div>
+          <div><span>PLAYER</span><b id="nextP">—</b></div>
+          <div><span>TIE</span><b id="nextT">—</b></div>
+        </div>
+      </div>
+      <div class="math-grid">
+        <div class="mathbox"><span>Xác suất cao nhất</span><b id="highest">—</b></div>
+        <div class="mathbox"><span>Chênh lệch cao nhất</span><b id="edge">—</b></div>
+        <div class="mathbox"><span>Fair odds Banker</span><b id="fairB">—</b></div>
+        <div class="mathbox"><span>Fair odds Player</span><b id="fairP">—</b></div>
+      </div>
+      <div class="note">
+        Bảng này chỉ cho biết xác suất toán học của ván kế tiếp dựa trên composition shoe hiện tại.
+        Không có cách nào bảo đảm thắng. Trong Baccarat chuẩn, Banker thường có house edge thấp hơn Player,
+        nhưng kết quả từng ván vẫn ngẫu nhiên.
+      </div>
+    </section>
+
+    <section class="panel full">
+      <div class="title">LỊCH SỬ VÁN</div>
+      <div id="log" class="log"><div class="empty">Chưa có ván nào.</div></div>
+    </section>
+  </div>
+</div>
+
+<script>
+
+let chart;
+function manualResult(result){
+  history.push({b:[],p:[],result});
+  updateLog(); updateChart();
+}
+function updateChart(){
+  const c=document.getElementById("resultChart");
+  if(!c)return;
+  const ctx=c.getContext("2d");
+  const b=history.filter(x=>x.result==="BANKER").length;
+  const p=history.filter(x=>x.result==="PLAYER").length;
+  const t=history.filter(x=>x.result==="TIE").length;
+  if(chart)chart.destroy();
+  chart=new Chart(ctx,{type:"bar",data:{labels:["BANKER","PLAYER","TIE"],datasets:[{label:"Số ván",data:[b,p,t]}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}});
+}
+
+const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+const values={A:1,2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,10:0,J:0,Q:0,K:0};
+let shoe=Object.fromEntries(ranks.map(r=>[r,32]));
+let banker=[],player=[],history=[],lastActions=[];
+
+function score(cards){return cards.reduce((s,c)=>s+values[c],0)%10}
+function makeButtons(el,side){
+  el.innerHTML=ranks.map(r=>`<button class="btn ${r==='A'?'gold':''}" onclick="addCard('${side}','${r}')">${r}</button>`).join("");
+}
+makeButtons(document.getElementById("bankButtons"),"B");
+makeButtons(document.getElementById("playerButtons"),"P");
+
+function addCard(side,r){
+  if(shoe[r]<=0)return;
+  const arr=side==="B"?banker:player;
+  if(arr.length>=3)return;
+  arr.push(r); shoe[r]--; lastActions.push({side,r});
+  render();
+}
+function undo(){
+  const a=lastActions.pop(); if(!a)return;
+  shoe[a.r]++; (a.side==="B"?banker:player).pop(); render();
+}
+function clearRound(){
+  [...banker,...player].forEach(r=>shoe[r]++);
+  banker=[];player=[];lastActions=[];render();
+}
+function resetAll(){
+  shoe=Object.fromEntries(ranks.map(r=>[r,32]));
+  banker=[];player=[];history=[];lastActions=[];render();
+}
+function render(){
+  document.getElementById("bCards").innerHTML=banker.map(cardHTML).join("");
+  document.getElementById("pCards").innerHTML=player.map(cardHTML).join("");
+  document.getElementById("bScore").textContent=score(banker);
+  document.getElementById("pScore").textContent=score(player);
+  updateStats(); updateRank(); updateProbs(); updateNextTable(); updateEasyTable(); updateLog();
+}
+function cardHTML(r){return `<div class="card ${["10","J","Q","K"].includes(r)?'':'red'}">${r}</div>`}
+
+function updateStats(){
+  let rem=Object.values(shoe).reduce((a,b)=>a+b,0);
+  document.getElementById("remaining").textContent=rem;
+  document.getElementById("seen").textContent=416-rem;
+  document.getElementById("rounds").textContent=history.length;
+  document.getElementById("comp").textContent=(rem/416*100).toFixed(1)+"%";
+}
+function updateRank(){
+  document.getElementById("rankGrid").innerHTML=ranks.map(r=>`<div class="rank">${r}<b>${shoe[r]}</b><span>${(shoe[r]/416*100).toFixed(1)}%</span></div>`).join("");
+}
+
+function permutationsCounts(counts){
+  // Enumerate all ordered 6-card sequences only for the relevant Baccarat
+  // deal branches; exact probabilities are obtained by recursive enumeration.
+}
+function thirdPlayerNeeded(p){return p<=5}
+function bankerThirdRule(b,p3){
+  if(p3===null) return b<=5;
+  if(b<=2)return true;
+  if(b===3)return p3!==8;
+  if(b===4)return p3>=2&&p3<=7;
+  if(b===5)return p3>=4&&p3<=7;
+  if(b===6)return p3===6||p3===7;
+  return false;
+}
+function calcProb(){
+  const counts={...shoe};
+  // For the next hand, enumerate all possible initial 4 cards.
+  // Then apply standard third-card rules and all possible fifth/sixth cards.
+  let B=0,P=0,T=0,total=0;
+  const entries=Object.entries(counts).filter(([r,n])=>n>0);
+  for(const [r1,n1] of entries)for(const [r2,n2] of entries){
+    let w1=n1,w2=n2-(r2===r1?1:0); if(w2<=0)continue;
+    for(const [r3,n3] of entries){
+      let w3=n3-(r3===r1?1:0)-(r3===r2?1:0); if(w3<=0)continue;
+      for(const [r4,n4] of entries){
+        let w4=n4-(r4===r1?1:0)-(r4===r2?1:0)-(r4===r3?1:0); if(w4<=0)continue;
+        let base=w1*w2*w3*w4;
+        let bs=(values[r1]+values[r3])%10, ps=(values[r2]+values[r4])%10;
+        let outcomes=[];
+        if(bs>=8||ps>=8){outcomes=[null];}
+        else if(ps<=5){
+          for(const [r5,n5] of entries){
+            let w5=n5-[r1,r2,r3,r4].filter(x=>x===r5).length;if(w5<=0)continue;
+            let ps2=(ps+values[r5])%10;
+            if(bankerThirdRule(bs,values[r5])){
+              for(const [r6,n6] of entries){
+                let w6=n6-[r1,r2,r3,r4,r5].filter(x=>x===r6).length;if(w6<=0)continue;
+                let bs2=(bs+values[r6])%10;
+                outcomes.push({w:w5*w6,b:bs2,p:ps2});
+              }
+            }else outcomes.push({w:w5,b:bs,p:ps2});
+          }
+        }else{
+          if(bankerThirdRule(bs,null)){
+            for(const [r6,n6] of entries){
+              let w6=n6-[r1,r2,r3,r4].filter(x=>x===r6).length;if(w6<=0)continue;
+              outcomes.push({w:w6,b:(bs+values[r6])%10,p:ps});
+            }
+          }else outcomes.push({w:1,b:bs,p:ps});
+        }
+        if(outcomes.length===0)continue;
+        if(outcomes[0]===null){
+          total+=base; if(bs>ps)B+=base; else if(ps>bs)P+=base; else T+=base;
+        }else{
+          for(const o of outcomes){let w=base*o.w;total+=w;if(o.b>o.p)B+=w;else if(o.p>o.b)P+=w;else T+=w;}
+        }
+      }
+    }
+  }
+  return {B:B/total,P:P/total,T:T/total};
+}
+
+
+function updateEasyTable(){
+  const rem=Object.values(shoe).reduce((a,b)=>a+b,0);
+  if(rem<6){
+    document.getElementById("easyChoice").textContent="KHÔNG ĐỦ LÁ";
+    document.getElementById("easyScore").textContent="—";
+    return;
+  }
+  const x=calcProb();
+  const arr=[["BANKER",x.B],["PLAYER",x.P],["TIE",x.T]].sort((a,b)=>b[1]-a[1]);
+  document.getElementById("easyChoice").textContent="ƯU TIÊN: "+arr[0][0];
+  document.getElementById("easyScore").textContent=(arr[0][1]*100).toFixed(3)+"%";
+  arr.forEach((v,i)=>{
+    document.getElementById("rank"+(i+1)+"name").textContent=v[0];
+    document.getElementById("rank"+(i+1)+"prob").textContent=(v[1]*100).toFixed(3)+"%";
+    document.getElementById("rank"+(i+1)+"grade").textContent=i===0?"Xác suất cao nhất":i===1?"Xếp thứ 2":"Xác suất thấp nhất";
+  });
+}
+
+function updateNextTable(){
+  const rem=Object.values(shoe).reduce((a,b)=>a+b,0);
+  if(rem<6){
+    ["nextB","nextP","nextT","highest","edge","fairB","fairP"].forEach(id=>document.getElementById(id).textContent="—");
+    document.getElementById("favorite").textContent="KHÔNG ĐỦ LÁ ĐỂ TÍNH";
+    return;
+  }
+  const x=calcProb();
+  const vals=[["BANKER",x.B],["PLAYER",x.P],["TIE",x.T]].sort((a,b)=>b[1]-a[1]);
+  const top=vals[0], second=vals[1];
+  document.getElementById("nextB").textContent=(x.B*100).toFixed(3)+"%";
+  document.getElementById("nextP").textContent=(x.P*100).toFixed(3)+"%";
+  document.getElementById("nextT").textContent=(x.T*100).toFixed(3)+"%";
+  document.getElementById("favorite").textContent="XÁC SUẤT CAO NHẤT: "+top[0];
+  document.getElementById("highest").textContent=top[0]+" • "+(top[1]*100).toFixed(3)+"%";
+  document.getElementById("edge").textContent=((top[1]-second[1])*100).toFixed(3)+" điểm %";
+  document.getElementById("fairB").textContent=(1/x.B).toFixed(3)+" : 1";
+  document.getElementById("fairP").textContent=(1/x.P).toFixed(3)+" : 1";
+}
+
+function updateProbs(){
+  let rem=Object.values(shoe).reduce((a,b)=>a+b,0);
+  if(rem<6){["probB","probP","probT"].forEach(id=>document.getElementById(id).textContent="—");return}
+  const x=calcProb();
+  document.getElementById("probB").textContent=(x.B*100).toFixed(3)+"%";
+  document.getElementById("probP").textContent=(x.P*100).toFixed(3)+"%";
+  document.getElementById("probT").textContent=(x.T*100).toFixed(3)+"%";
+}
+function updateLog(){
+  const el=document.getElementById("log");
+  if(!history.length){el.innerHTML='<div class="empty">Chưa có ván nào.</div>';return}
+  el.innerHTML=history.slice().reverse().map((h,i)=>`<div class="row"><b>#${history.length-i}</b><span>Banker ${h.b.join(" ")}</span><span>Player ${h.p.join(" ")}</span><b>${h.result}</b></div>`).join("");
+}
+// Double tap "Xóa ván" not needed; automatically log when a complete 4-6 card hand is manually recorded
+// Add a keyboard shortcut: Enter records the current hand when both sides have at least two cards.
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&banker.length>=2&&player.length>=2)recordRound()});
+function recordRound(){
+  if(banker.length<2||player.length<2)return;
+  const bs=score(banker),ps=score(player);
+  history.push({b:[...banker],p:[...player],result:bs>ps?"BANKER":ps>bs?"PLAYER":"TIE"});
+  banker=[];player=[];lastActions=[];render();
+}
+const oldClear=clearRound;
+document.querySelectorAll(".actions .btn")[1].onclick=()=>{if(banker.length>=2&&player.length>=2)recordRound();else oldClear()};
+render(); updateChart();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("service-worker.js"));
+}
+</script>
+</body>
+</html>
